@@ -559,6 +559,21 @@ class TestBotocoreInstrumentor(TestBase):
                 },
             )
 
+    @mock_aws
+    def test_server_attributes_without_ssl(self):
+        s3 = self.session.create_client("s3", region_name=self.region, use_ssl=False)
+
+        s3.list_buckets()
+
+        self.assert_span(
+            "S3",
+            "ListBuckets",
+            attributes={
+                SERVER_ADDRESS: urlparse(s3.meta.endpoint_url).hostname,
+                SERVER_PORT: 80,
+            },
+        )
+
     @patch("opentelemetry.instrumentation.auto_instrumentation._load.get_dist_dependency_conflicts")
     @patch("opentelemetry.instrumentation.auto_instrumentation._load._logger")
     def test_instruments_with_botocore_installed(self, mock_logger, mock_dep):

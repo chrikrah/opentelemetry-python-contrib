@@ -20,7 +20,8 @@ def get_server_attributes(endpoint_url: str) -> dict[str, AttributeValue]:
     attributes = {}
     if parsed.hostname:
         attributes[ServerAttributes.SERVER_ADDRESS] = parsed.hostname
-        attributes[ServerAttributes.SERVER_PORT] = parsed.port or 443
+        # botocore uses an http:// endpoint when the client is created with use_ssl=False
+        attributes[ServerAttributes.SERVER_PORT] = parsed.port or (80 if parsed.scheme == "http" else 443)
     return attributes
 
 

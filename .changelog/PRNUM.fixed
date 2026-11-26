@@ -1,0 +1,1 @@
+`opentelemetry-instrumentation-botocore`: record `server.port` 80, not 443, for an `http://` endpoint with no explicit port, such as a client created with `use_ssl=False`
