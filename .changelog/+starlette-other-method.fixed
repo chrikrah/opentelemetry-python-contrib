@@ -1,0 +1,1 @@
+`opentelemetry-instrumentation-starlette`: name the server span `HTTP {route}` for an unknown HTTP method

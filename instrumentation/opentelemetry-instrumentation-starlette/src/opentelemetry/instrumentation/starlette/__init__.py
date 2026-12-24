@@ -196,7 +196,7 @@ from opentelemetry.semconv._incubating.attributes.http_attributes import (
     HTTP_ROUTE,
 )
 from opentelemetry.trace import TracerProvider, get_tracer
-from opentelemetry.util.http import get_excluded_urls
+from opentelemetry.util.http import get_excluded_urls, sanitize_method
 
 if TYPE_CHECKING:
     from typing import TypedDict, Unpack
@@ -382,6 +382,8 @@ def _get_default_span_details(
     """
     route = _get_route_details(scope)
     method: str = scope.get("method", "")
+    if method and sanitize_method(method.strip()) == "_OTHER":
+        method = "HTTP"
     attributes: dict[str, Any] = {}
     if route:
         attributes[HTTP_ROUTE] = route

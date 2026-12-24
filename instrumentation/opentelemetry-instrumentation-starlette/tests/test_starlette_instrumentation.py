@@ -157,6 +157,13 @@ class TestStarletteManualInstrumentation(TestBase):
         # the asgi instrumentation is successfully feeding though.
         self.assertEqual(spans[-1].attributes[HTTP_FLAVOR], "1.1")
 
+    def test_nonstandard_method_span_name(self):
+        """An unknown HTTP method is named HTTP in the span name."""
+        self._client.request("NONSTANDARD", "/foobar")
+        spans = self.memory_exporter.get_finished_spans()
+        server_span = next(span for span in spans if span.kind == SpanKind.SERVER)
+        self.assertEqual(server_span.name, "HTTP /foobar")
+
     def test_starlette_excluded_urls(self):
         """Ensure that given starlette routes are excluded."""
         self._client.get("/healthzz")
